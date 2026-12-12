@@ -2,7 +2,7 @@
 Application to help everyone get access to essential supplies in an event of cyberattack
 
 
-**[Watch the demo video](https://github.com/gonashc/lifelane/blob/main/docs/lifelane-demo.mp4)** (86 seconds)
+**[Watch the demo video](https://gonashc.github.io/lifelane/lifelane-demo.mp4)** (86 seconds)
 
 ## Run Lifelane
 
