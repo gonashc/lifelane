@@ -31,3 +31,16 @@ Start with the `tavily-search` skill.
 - **Environment & tooling:** Python is managed with `uv`. Run `uv sync` once, then `uv run <command>`. Secrets live in `.env` (see `.env.example`) — never commit or print their values.
 - **Style:** keep examples short and hackable. One notebook or script should show one clear idea.
 - **Build Day projects:** the ideas in `IDEAS.md` under "More ideas" and the demo questions in the scripts are illustrations only. Do not propose them as the builder's project. Ask which track and problem area they picked, then help them build that.
+
+## Lifelane team rules
+
+Lifelane helps people find essential supplies during a cyberattack. Two people build it at the same time, each with their own Claude.
+
+- **`lifelane/residents/`** belongs to Naresh. **`lifelane/coordinators/`** belongs to Shyam. Only edit your own person's folder.
+- **`lifelane/core/`** is shared. Do not change it without both people agreeing. Use `find_supplies`, `list_supplies` and `set_status` as they are.
+- Work on your own branch (`residents` or `coordinators`). Pull `main` before starting, and merge small changes often.
+- Ask before adding a package, since `uv.lock` conflicts are slow to fix.
+- Web results are always `unverified`. Only a coordinator action may change a status. Always show the source link and when it was checked.
+- Use the same city text on both sides: `Atlanta, GA`.
+- Run the app: `uv run uvicorn lifelane.app:app --reload`. Run the tests: `uv run python -m pytest -q`.
+- There is no login yet, so only run it on your own laptop (`127.0.0.1`).

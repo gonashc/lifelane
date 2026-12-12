@@ -2,6 +2,18 @@
 Application to help everyone get access to essential supplies in an event of cyberattack
 
 
+## Run Lifelane
+
+```bash
+git clone https://github.com/gonashc/lifelane.git
+cd lifelane
+uv sync
+cp .env.example .env    # add your own ANTHROPIC_API_KEY and TAVILY_API_KEY
+uv run uvicorn lifelane.app:app --reload
+```
+
+Residents: http://127.0.0.1:8000/residents | Coordinators data: http://127.0.0.1:8000/coordinators/api/supplies
+
 ## Built on the Tavily Agent Starter
 
 A minimal starter repo for building AI agents with live web access via [Tavily](https://tavily.com).

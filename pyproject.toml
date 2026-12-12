@@ -15,7 +15,15 @@ dependencies = [
     "rich>=15.0.0",
     "jupyterlab>=4.4",
     "ipykernel>=6.29",
+    "fastapi>=0.168.0",
+    "uvicorn>=0.30",
 ]
 
 [tool.uv]
 package = false
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=9.2.0",
+]

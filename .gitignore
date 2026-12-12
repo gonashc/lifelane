@@ -5,3 +5,6 @@ __pycache__/
 .ipynb_checkpoints/
 .tavily/
 .DS_Store
+
+# Lifelane local data
+lifelane.db*
