@@ -1,0 +1,18 @@
+# Free hosting on Render. API keys are typed into Render's dashboard, never stored here.
+services:
+  - type: web
+    name: lifelane
+    runtime: python
+    plan: free
+    buildCommand: uv sync --locked --no-dev
+    startCommand: uv run --no-sync uvicorn lifelane.app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /residents
+    envVars:
+      - key: LIFELANE_PUBLIC
+        value: "1"
+      - key: LIFELANE_PASSWORD # for the coordinator and traces pages
+        generateValue: true
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
