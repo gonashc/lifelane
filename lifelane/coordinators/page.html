@@ -1,252 +1,245 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lifelane · Coordinators</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lifelane: coordinator desk</title>
 <style>
-  :root { --ink:#16181d; --muted:#5d6370; --line:#dfe2e8; --bg:#f6f7f9; --card:#fff;
-          --unverified:#8a6d00; --unverified-bg:#fff6d6; --open:#0a7a3d; --open-bg:#dcf5e6;
-          --closed:#5d6370; --closed-bg:#eceef2; --out:#b3261e; --out-bg:#fde4e2; --accent:#1f4fd1; }
-  * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
-  header { background:var(--ink); color:#fff; padding:14px 24px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; font-weight:650; }
-  header .role { font-size:12px; opacity:.7; }
-  header form { margin-left:auto; display:flex; gap:8px; }
-  header input { padding:6px 10px; border-radius:6px; border:0; width:180px; font:inherit; }
-  main { max-width:1080px; margin:0 auto; padding:20px 24px 48px; }
-  button { font:inherit; border:1px solid var(--line); background:#fff; border-radius:6px; padding:6px 12px; cursor:pointer; }
-  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
-  button:disabled { opacity:.55; cursor:progress; }
-  .summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin-bottom:16px; }
-  .tile { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
-  .tile h2 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:0 0 8px; display:flex; justify-content:space-between; align-items:center; }
-  .counts { display:flex; gap:6px; flex-wrap:wrap; }
-  .gap { color:var(--out); font-weight:600; font-size:13px; margin-top:8px; }
-  .toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:8px 0 12px; }
-  .toolbar .seg button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
-  .toolbar .spacer { flex:1; }
-  .notice { background:#fff6d6; border:1px solid #f0dc8a; border-radius:8px; padding:8px 12px; margin:8px 0; display:none; }
-  .notice.show { display:block; }
-  .badge { display:inline-block; font-size:12px; font-weight:600; padding:1px 8px; border-radius:999px; white-space:nowrap; }
-  .s-unverified { color:var(--unverified); background:var(--unverified-bg); }
-  .s-open { color:var(--open); background:var(--open-bg); }
-  .s-closed { color:var(--closed); background:var(--closed-bg); }
-  .s-out_of_stock { color:var(--out); background:var(--out-bg); }
-  .list { display:grid; gap:10px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; display:grid; grid-template-columns:1fr 290px; gap:14px; }
-  .card h3 { margin:0 0 2px; font-size:16px; }
-  .meta { color:var(--muted); font-size:13px; }
-  .facts { margin:6px 0; font-size:14px; }
-  .facts span { margin-right:14px; }
-  .src a { color:var(--accent); word-break:break-all; }
-  .act { border-left:1px solid var(--line); padding-left:14px; display:flex; flex-direction:column; gap:6px; }
-  .act .btns { display:flex; gap:4px; flex-wrap:wrap; }
-  .act .btns button { padding:4px 8px; font-size:13px; }
-  .act input { font:inherit; font-size:13px; padding:5px 8px; border:1px solid var(--line); border-radius:6px; }
-  .empty { text-align:center; color:var(--muted); padding:40px; background:var(--card); border:1px dashed var(--line); border-radius:10px; }
-  .print-head { display:none; }
-  @media (max-width:720px) { .card { grid-template-columns:1fr; } .act { border-left:0; padding-left:0; border-top:1px solid var(--line); padding-top:10px; } }
-  @media print {
-    header, .toolbar, .act, .notice, .summary, .no-print { display:none !important; }
-    body { background:#fff; } main { padding:0; } .print-head { display:block; }
-    .card { grid-template-columns:1fr; break-inside:avoid; border-color:#999; }
-    .src a::after { content:""; }
+  :root {
+    --ink: #14232b; --muted: #51626b; --line: #cfd8dc; --bg: #f3f6f6; --card: #fff;
+    --road: #173440; --lane: #ffc93c; --link: #0b5c7a;
+    --open: #17663a; --open-bg: #e2f3e8; --stock: #7a4b00; --stock-bg: #fff0cf; --closed: #9b1c1c; --closed-bg: #fde6e4;
   }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.5 system-ui, "Segoe UI", sans-serif; }
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+  header { background: var(--road); color: #fff; padding: 1.5rem 0 0; }
+  .brand { font-weight: 800; font-size: 1.125rem; }
+  .top { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; align-items: center; justify-content: space-between; }
+  .top nav { display: flex; gap: 1.1rem; }
+  .top nav a { color: #d5e2e7; text-decoration: none; padding: .3rem 0; border-bottom: 3px solid transparent; }
+  .top nav a:hover { color: #fff; }
+  .top nav a[aria-current] { color: #fff; font-weight: 700; border-color: var(--lane); }
+  h1 { font-size: clamp(1.6rem, 5vw, 2.25rem); line-height: 1.15; margin: 1rem 0 .4rem; text-wrap: balance; }
+  header p { margin: 0; color: #d5e2e7; max-width: 36rem; }
+  form { padding: 1.25rem 0 1.5rem; }
+  label { display: block; font-weight: 600; margin-bottom: .35rem; }
+  input { width: 100%; font: inherit; padding: .75rem .9rem; border: 2px solid #fff; border-radius: 6px; color: var(--ink); background: #fff; }
+  .needs { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .9rem; }
+  button { font: inherit; font-weight: 700; cursor: pointer; border-radius: 6px; min-height: 3rem; padding: .6rem 1rem; }
+  button:disabled { cursor: progress; opacity: .6; }
+  .needs button { background: transparent; color: #fff; border: 2px solid #8fa9b3; }
+  .needs button:hover { border-color: #fff; }
+  .needs button[aria-pressed=true] { background: var(--lane); border-color: var(--lane); color: var(--ink); }
+  :focus-visible { outline: 3px solid #4fb3d9; outline-offset: 2px; }
+  .lane { height: 6px; background: repeating-linear-gradient(90deg, var(--lane) 0 36px, transparent 36px 60px); }
+  .busy .lane { animation: drive .7s linear infinite; }
+  @keyframes drive { to { background-position: 60px 0; } }
+  main.wrap { padding-top: 1.25rem; padding-bottom: 2.5rem; }
+  #notice:empty { display: none; }
+  #notice { background: var(--stock-bg); color: var(--stock); padding: .75rem 1rem; border-radius: 6px; margin: 0 0 1rem; font-weight: 600; }
+  .counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+  .counts li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .6rem .75rem; }
+  .counts b { display: block; font-size: 1.5rem; line-height: 1.1; }
+  .counts span { font-size: .9rem; color: var(--muted); }
+  .bar { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; color: var(--muted); margin-bottom: .75rem; }
+  .bar p { margin: 0; }
+  .bar label { display: inline-flex; align-items: center; gap: .5rem; margin: 0; color: var(--ink); font-weight: 600; cursor: pointer; }
+  .bar input[type=checkbox] { width: 1.25rem; height: 1.25rem; }
+  .plain { background: var(--card); border: 1px solid var(--line); color: var(--link); min-height: 2.5rem; padding: .35rem .8rem; }
+  .primary { background: var(--link); color: #fff; border: 2px solid var(--link); }
+  .empty { background: var(--card); border: 1px dashed var(--line); border-radius: 8px; padding: 1.5rem; text-align: center; }
+  .empty p { margin: 0 0 1rem; color: var(--muted); }
+  ul.places { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+  ul.places > li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.1rem; overflow-wrap: anywhere; }
+  h3 { font-size: 1.1rem; line-height: 1.3; margin: 0 0 .3rem; }
+  ul.places p { margin: .3rem 0; }
+  .status { display: inline-block; font-size: .9rem; font-weight: 700; padding: .15rem .55rem; border-radius: 4px; background: #e8edef; color: var(--muted); margin-bottom: .45rem; }
+  .open { background: var(--open-bg); color: var(--open); } .closed { background: var(--closed-bg); color: var(--closed); } .out_of_stock { background: var(--stock-bg); color: var(--stock); }
+  .src { font-size: .9rem; color: var(--muted); } .src a { color: var(--link); }
+  .update { border-top: 1px solid var(--line); margin-top: .75rem; padding-top: .75rem; }
+  .update input { border: 2px solid var(--line); padding: .55rem .75rem; }
+  .set { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+  .set button { min-height: 2.75rem; padding: .4rem .95rem; background: #fff; }
+  .set .open { border: 2px solid var(--open); } .set .out_of_stock { border: 2px solid var(--stock); } .set .closed { border: 2px solid var(--closed); }
+  .result { font-weight: 700; margin: .5rem 0 0; min-height: 1.5em; }
+  .result.ok { color: var(--open); } .result.err { color: var(--closed); }
+  footer { border-top: 1px solid var(--line); padding: 1rem 0 2rem; color: var(--muted); font-size: .95rem; }
+  [hidden] { display: none !important; }
+  @media (max-width: 30rem) { .counts { grid-template-columns: 1fr 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .busy .lane { animation: none; } }
 </style>
 </head>
 <body>
 <header>
-  <div><h1>Lifelane</h1><div class="role">Coordinator desk</div></div>
-  <form id="cityForm">
-    <input id="city" value="Atlanta, GA" aria-label="City" autocomplete="off">
-    <button type="submit">Load</button>
-  </form>
+  <div class="wrap">
+    <div class="top"><div class="brand">Lifelane</div><nav aria-label="Pages"><a href="/residents">Residents</a><a href="/coordinators" aria-current="page">Coordinators</a><a href="/traces">Traces</a></nav></div>
+    <h1>Confirm which places are open</h1>
+    <p>Web results start as not confirmed. Call or visit, then set the status. Residents see it within seconds.</p>
+    <form id="form">
+      <label for="city">City and state</label>
+      <input id="city" name="city" value="Atlanta, GA" maxlength="80" autocomplete="address-level2" required>
+      <div class="needs" role="group" aria-label="Need">
+        <button type="button" value="food" aria-pressed="true">Food</button>
+        <button type="button" value="medicine" aria-pressed="false">Medicine</button>
+      </div>
+    </form>
+  </div>
+  <div class="lane"></div>
 </header>
-
-<main>
-  <div class="print-head">
-    <h1 id="printTitle">Lifelane: confirmed open places</h1>
-    <p class="meta" id="printMeta"></p>
+<main class="wrap">
+  <p id="notice" role="alert"></p>
+  <ul class="counts" aria-label="Places by status">
+    <li><b id="n-unverified">0</b><span>Not confirmed</span></li>
+    <li><b id="n-open">0</b><span>Open</span></li>
+    <li><b id="n-out_of_stock">0</b><span>Out of stock</span></li>
+    <li><b id="n-closed">0</b><span>Closed</span></li>
+  </ul>
+  <div class="bar">
+    <label><input type="checkbox" id="onlyNew"> Only not confirmed</label>
+    <p id="progress" role="status"></p>
+    <button class="plain" id="again" type="button" hidden>Search again</button>
   </div>
-
-  <section class="summary" id="summary"></section>
-
-  <div class="notice" id="notice"></div>
-
-  <div class="toolbar">
-    <div class="seg" id="needSeg">
-      <button data-need="" class="on">All needs</button>
-      <button data-need="food">Food</button>
-      <button data-need="medicine">Medicine</button>
-    </div>
-    <div class="seg" id="statusSeg">
-      <button data-status="" class="on">Any status</button>
-      <button data-status="unverified">To review</button>
-      <button data-status="open">Open</button>
-      <button data-status="out_of_stock">Out of stock</button>
-      <button data-status="closed">Closed</button>
-    </div>
-    <span class="spacer"></span>
-    <button id="printBtn" title="Print the confirmed open places for a paper board or flyer">Print open list</button>
+  <div class="empty" id="empty" hidden>
+    <p id="emptyText">No saved places yet.</p>
+    <button class="primary" id="search" type="button">Search for places</button>
   </div>
-
-  <div class="list" id="list"></div>
+  <ul class="places" id="list"></ul>
 </main>
-
+<footer><div class="wrap">Only set a status after you have confirmed it by phone or in person. No login yet: run on this computer only.</div></footer>
 <script>
-const LABEL = { unverified: "Unverified", open: "Open", closed: "Closed", out_of_stock: "Out of stock" };
-const NEEDS = ["food", "medicine"];
-const state = { city: "Atlanta, GA", need: "", status: "", supplies: [] };
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
+const STATUS = {unverified: "Not confirmed", open: "Open", out_of_stock: "Out of stock", closed: "Closed"};
+const SET = ["open", "out_of_stock", "closed"];
+const SOURCE = {official: "Government source", organization: "Organization", news: "News", other: "Other website"};
+let need = "food", places = [], run = 0;
 
-function esc(v) {
-  return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
-function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : ""; }
-function when(iso) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  return isNaN(d) ? iso : d.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
-}
-function badge(status) { return `<span class="badge s-${esc(status)}">${esc(LABEL[status] || status)}</span>`; }
-function notice(msg) { const n = $("notice"); n.textContent = msg || ""; n.classList.toggle("show", !!msg); }
+function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
+function when(iso) { return new Date(iso).toLocaleString([], {month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}); }
+function city() { return $("city").value.trim() || "Atlanta, GA"; }
 
-async function api(path, opts) {
+async function call(path, opts) {
   const res = await fetch(path, opts);
-  if (!res.ok) {
-    let detail = res.statusText;
-    try { const body = await res.json(); detail = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail); } catch {}
-    throw new Error(detail);
-  }
+  if (res.status === 422) throw new Error("Check the city name and the note. Use a city like Atlanta, GA, and keep notes under 200 characters.");
+  if (res.status === 404) throw new Error("That place is no longer saved. Reload the list.");
+  if (!res.ok) throw new Error("The server didn't accept that. Try again in a minute.");
   return res.json();
 }
 
-async function loadSummary() {
-  const s = await api(`/coordinators/api/summary?city=${encodeURIComponent(state.city)}`);
-  $("summary").innerHTML = NEEDS.map((n) => {
-    const c = s.counts[n];
-    const total = Object.values(c).reduce((a, b) => a + b, 0);
-    return `<div class="tile">
-      <h2><span>${esc(n)} · ${total} saved</span>
-        <button class="primary no-print" data-search="${esc(n)}">Search web</button></h2>
-      <div class="counts">${Object.keys(LABEL).map((k) => `${badge(k)}<b>${c[k]}</b>`).join(" ")}</div>
-      ${s.gaps.includes(n) ? `<div class="gap">No confirmed open ${esc(n)} place yet</div>` : ""}
-    </div>`;
-  }).join("") + `<div class="tile"><h2>To review</h2><div style="font-size:28px;font-weight:700">${s.to_review}</div>
-      <div class="meta">web results waiting for a coordinator to confirm</div></div>`;
-}
+function row(s) {
+  const li = el("li");
+  li.dataset.id = s.id;
+  li.append(el("span", "status " + s.status, STATUS[s.status]));
+  li.append(el("h3", "", s.name));
+  if (s.address) li.append(el("p", "", s.address));
+  if (s.phone) li.append(el("p", "", "Phone: " + s.phone));
+  li.append(el("p", "", s.status_updated_at
+    ? `Last update ${when(s.status_updated_at)}${s.status_note ? ": " + s.status_note : ""}`
+    : "Last update: none yet"));
+  const src = el("p", "src", (SOURCE[s.source_type] || "Source") + ": ");
+  if (/^https?:\/\//.test(s.source_url)) {
+    const a = el("a", "", new URL(s.source_url).hostname.replace(/^www\./, ""));
+    a.href = s.source_url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    src.append(a);
+  }
+  src.append(`. Checked ${when(s.checked_at)}.`);
+  li.append(src);
 
-async function loadList() {
-  const q = new URLSearchParams({ city: state.city });
-  if (state.need) q.set("need", state.need);
-  if (state.status) q.set("status", state.status);
-  state.supplies = await api(`/coordinators/api/supplies?${q}`);
-  render();
+  const box = el("div", "update");
+  const noteId = "note-" + s.id;
+  const label = el("label", "", "Note (optional)"); label.htmlFor = noteId;
+  const note = el("input"); note.id = noteId; note.maxLength = 200; note.value = s.status_note || ""; note.placeholder = "e.g. Restock due 4 pm";
+  const set = el("div", "set"); set.setAttribute("role", "group"); set.setAttribute("aria-label", "Set status for " + s.name);
+  const result = el("p", "result"); result.setAttribute("role", "status");
+  for (const status of SET) {
+    const b = el("button", status, STATUS[status]); b.type = "button";
+    b.setAttribute("aria-pressed", s.status === status);
+    b.addEventListener("click", () => save(s.id, status, note.value, set, result));
+    set.append(b);
+  }
+  box.append(label, note, set, result);
+  li.append(box);
+  return li;
 }
 
 function render() {
-  const list = $("list");
-  if (!state.supplies.length) {
-    list.innerHTML = `<div class="empty">Nothing saved for ${esc(state.city)} with these filters.<br>
-      Use <b>Search web</b> above to pull in places for review.</div>`;
-    return;
+  for (const k in STATUS) $("n-" + k).textContent = places.filter(s => s.status === k).length;
+  const shown = $("onlyNew").checked ? places.filter(s => s.status === "unverified") : places;
+  $("list").replaceChildren(...shown.map(row));
+  $("empty").hidden = places.length > 0;
+  $("again").hidden = places.length === 0;
+  $("progress").textContent = places.length ? `${shown.length} of ${places.length} places shown` : "";
+}
+
+async function load() {
+  const mine = ++run;
+  $("notice").textContent = "";
+  try {
+    const data = await call("/coordinators/api/supplies?" + new URLSearchParams({city: city(), need}));
+    if (mine !== run) return;
+    places = data.filter(s => s.kind === "place");
+    $("emptyText").textContent = `No saved ${need} places for ${city()} yet.`;
+    render();
+  } catch (e) {
+    $("notice").textContent = e instanceof TypeError ? "Can't reach Lifelane. Is the server running?" : e.message;
   }
-  list.innerHTML = state.supplies.map((s) => {
-    const url = safeUrl(s.source_url);
-    const facts = [
-      s.address && `<span>📍 ${esc(s.address)}</span>`,
-      s.phone && `<span>☎ ${esc(s.phone)}</span>`,
-      s.hours && `<span>🕒 ${esc(s.hours)} <span class="meta">(as posted)</span></span>`,
-    ].filter(Boolean).join("");
-    const update = s.status_updated_at
-      ? `<div class="meta">Coordinator update ${esc(when(s.status_updated_at))}${s.status_note ? `: “${esc(s.status_note)}”` : ""}</div>` : "";
-    return `<article class="card" data-id="${esc(s.id)}" data-status="${esc(s.status)}">
-      <div>
-        <div class="meta">${esc(s.need)} · ${esc(s.kind)} ${badge(s.status)}</div>
-        <h3>${esc(s.name)}</h3>
-        ${s.summary ? `<div>${esc(s.summary)}</div>` : ""}
-        ${facts ? `<div class="facts">${facts}</div>` : ""}
-        <div class="meta src">Source (${esc(s.source_type)}):
-          ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(s.source_title || url)}</a>` : esc(s.source_title)}
-          · checked ${esc(when(s.checked_at))}${s.source_date ? ` · source dated ${esc(s.source_date)}` : ""}</div>
-        ${update}
-      </div>
-      <div class="act">
-        <div class="meta">Set status after you confirm by phone or in person</div>
-        <input maxlength="200" placeholder="Note, e.g. restock due 4 pm" value="${esc(s.status_note)}">
-        <div class="btns">
-          ${["open", "out_of_stock", "closed", "unverified"].map((k) =>
-            `<button data-set="${k}" ${k === s.status ? "disabled" : ""}>${esc(LABEL[k])}</button>`).join("")}
-        </div>
-      </div>
-    </article>`;
-  }).join("");
 }
 
-async function refresh() {
-  try { notice(""); await Promise.all([loadSummary(), loadList()]); }
-  catch (e) { notice(`Could not load: ${e.message}`); }
-}
-
-$("cityForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  state.city = $("city").value.trim() || "Atlanta, GA";
-  refresh();
-});
-
-for (const [segId, key] of [["needSeg", "need"], ["statusSeg", "status"]]) {
-  $(segId).addEventListener("click", (e) => {
-    const b = e.target.closest("button"); if (!b) return;
-    $(segId).querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
-    state[key] = b.dataset[key];
-    loadList().catch((err) => notice(`Could not load: ${err.message}`));
-  });
-}
-
-$("list").addEventListener("click", async (e) => {
-  const b = e.target.closest("button[data-set]"); if (!b) return;
-  const card = b.closest(".card");
-  const note = card.querySelector("input").value;
-  card.querySelectorAll("button").forEach((x) => (x.disabled = true));
+async function search() {
+  const buttons = [$("search"), $("again"), ...document.querySelectorAll(".needs button")];
+  buttons.forEach(b => b.disabled = true);
+  document.body.classList.add("busy");
+  $("notice").textContent = "";
+  $("progress").textContent = `Searching the web for ${need} in ${city()}. This takes about 15 seconds…`;
+  $("search").textContent = "Searching…";
   try {
-    await api(`/coordinators/api/supplies/${encodeURIComponent(card.dataset.id)}/status`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: b.dataset.set, note }),
+    const data = await call("/coordinators/api/search", {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({city: city(), need}),
     });
-    await refresh();
-  } catch (err) { notice(`Update failed: ${err.message}`); render(); }
-});
+    if (data.message) $("notice").textContent = data.message;
+    await load();
+  } catch (e) {
+    $("notice").textContent = e instanceof TypeError ? "Can't reach Lifelane. Is the server running?" : e.message;
+    $("progress").textContent = "";
+  } finally {
+    document.body.classList.remove("busy");
+    buttons.forEach(b => b.disabled = false);
+    $("search").textContent = "Search for places";
+  }
+}
 
-$("summary").addEventListener("click", async (e) => {
-  const b = e.target.closest("button[data-search]"); if (!b) return;
-  const need = b.dataset.search;
-  b.disabled = true; b.textContent = "Searching…";
-  notice(`Searching the web for ${need} in ${state.city}. This can take up to a minute.`);
+async function save(id, status, note, group, result) {
+  const buttons = group.querySelectorAll("button");
+  buttons.forEach(b => b.disabled = true);
+  result.className = "result"; result.textContent = "Saving…";
   try {
-    const r = await api("/coordinators/api/search", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ city: state.city, need }),
+    const updated = await call(`/coordinators/api/supplies/${encodeURIComponent(id)}/status`, {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({status, note}),
     });
-    await refresh();
-    notice(r.message || `${r.supplies.length} ${need} results saved. New ones start as Unverified.`);
-  } catch (err) { notice(`Search failed: ${err.message}`); b.disabled = false; b.textContent = "Search web"; }
-});
+    places = places.map(s => s.id === id ? updated : s);
+    render();
+    const fresh = [...$("list").children].find(li => li.dataset.id === id);
+    const msg = fresh ? fresh.querySelector(".result") : null;
+    if (msg) { msg.className = "result ok"; msg.textContent = `Saved: ${STATUS[status]}. Residents will see it within seconds.`; }
+    else { $("notice").textContent = `Saved: ${STATUS[status]}.`; }
+  } catch (e) {
+    result.className = "result err";
+    result.textContent = "Not saved. " + (e instanceof TypeError ? "Can't reach Lifelane." : e.message);
+    buttons.forEach(b => b.disabled = false);
+  }
+}
 
-$("printBtn").addEventListener("click", async () => {
-  const q = new URLSearchParams({ city: state.city, status: "open" });
-  if (state.need) q.set("need", state.need);
-  const prev = state.supplies;
-  try {
-    state.supplies = await api(`/coordinators/api/supplies?${q}`);
-    $("printTitle").textContent = `Lifelane: confirmed open places · ${state.city}`;
-    $("printMeta").textContent = `Printed ${new Date().toLocaleString()}. Confirmed by a coordinator; call ahead if you can. For other help dial 211.`;
-    render(); window.print();
-  } finally { state.supplies = prev; render(); }
-});
-
-refresh();
+document.querySelectorAll(".needs button").forEach(b => b.addEventListener("click", () => {
+  need = b.value;
+  document.querySelectorAll(".needs button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  load();
+}));
+$("form").addEventListener("submit", e => { e.preventDefault(); load(); });
+$("city").addEventListener("change", load);
+$("onlyNew").addEventListener("change", render);
+$("search").addEventListener("click", search);
+$("again").addEventListener("click", search);
+load();
 </script>
 </body>
 </html>
