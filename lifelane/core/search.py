@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from tavily import TavilyClient
 
-from .models import Need
+from .models import Need, SourceType
 from .sources import EXCLUDED_DOMAINS, OFFICIAL_DOMAINS, RANK, source_type
 
 log = logging.getLogger(__name__)
@@ -69,4 +69,8 @@ def search(city: str, need: Need) -> list[dict]:
     ]
     sources = [s for s in sources if s["score"] >= 0.3]
     sources.sort(key=lambda s: (RANK[s["type"]], -s["score"]))
-    return sources[:MAX_SOURCES]
+    # Official pages explain the rules, local pages list the places. Keep room for both.
+    official = [s for s in sources if s["type"] is SourceType.official]
+    local = [s for s in sources if s["type"] is not SourceType.official]
+    keep = min(len(official), max(MAX_SOURCES // 2, MAX_SOURCES - len(local)))
+    return (official[:keep] + local)[:MAX_SOURCES]
