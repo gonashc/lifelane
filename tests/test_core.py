@@ -62,3 +62,35 @@ def test_failed_search_falls_back_to_saved_results(monkeypatch):
     monkeypatch.setattr(search, "search", fail)
     result = service.find_supplies(CITY, Need.food, refresh=True)
     assert len(result.supplies) == 1 and "isn't working" in result.message
+
+
+def test_trace_records_steps_checks_and_errors(monkeypatch):
+    from lifelane.core import tracing
+
+    class FakeTavily:
+        def search(self, query, **_):
+            if "assistance" in query:
+                raise TimeoutError("secret detail")
+            return {"results": []}
+
+    monkeypatch.setattr(search, "TavilyClient", FakeTavily)
+    assert service.find_supplies(CITY, Need.food, refresh=True).supplies == []
+    t = tracing.recent()[0]
+    assert t["info"]["city"] == CITY and len(t["spans"]) == 2
+    failed = next(s for s in t["spans"] if not s["ok"])
+    assert failed["info"]["error"] == "TimeoutError" and "secret" not in str(t)
+
+    stats = {}
+    extract.to_supplies(CITY, Need.food, SOURCES, [item(), item(hours="24 hours"), item(address="99 Fake Road", phone=None)], stats)
+    assert stats == {"suggested": 3, "kept": 1, "rejected": 1, "duplicates": 1, "details_removed": 1}
+
+
+def test_broken_trace_storage_does_not_break_a_search(monkeypatch):
+    from lifelane.core import tracing
+
+    def broken():
+        raise OSError
+
+    store.save_supplies(CITY, Need.food, build(item()))
+    monkeypatch.setattr(tracing, "_db", broken)
+    assert len(service.find_supplies(CITY, Need.food).supplies) == 1
