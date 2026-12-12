@@ -1,7 +1,7 @@
 [project]
-name = "tavily-agent-starter"
+name = "lifelane"
 version = "0.1.0"
-description = "Starter pack for building web-connected agents with Tavily."
+description = "Application to help everyone get access to essential supplies in an event of cyberattack"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
