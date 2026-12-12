@@ -6,11 +6,13 @@ from fastapi.responses import RedirectResponse
 
 from lifelane.coordinators.routes import router as coordinators
 from lifelane.residents.routes import router as residents
+from lifelane.traces.routes import router as traces
 
 load_dotenv()
 app = FastAPI(title="Lifelane")
 app.include_router(residents, prefix="/residents", tags=["residents"])
 app.include_router(coordinators, prefix="/coordinators", tags=["coordinators"])
+app.include_router(traces, prefix="/traces", tags=["traces"])
 
 
 @app.get("/", include_in_schema=False)

@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import logging
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 
 from tavily import TavilyClient
 
 from .models import Need, SourceType
 from .sources import EXCLUDED_DOMAINS, OFFICIAL_DOMAINS, RANK, source_type
+from .tracing import span
 
 log = logging.getLogger(__name__)
 MAX_SOURCES = 8
@@ -34,18 +36,23 @@ def search(city: str, need: Need) -> list[dict]:
     def run(item):
         query, domains = item
         options = {"include_domains": domains} if domains else {"exclude_domains": EXCLUDED_DOMAINS}
-        return client.search(
-            query=query.format(city=city),
-            search_depth="advanced",
-            max_results=5,
-            include_raw_content="text",
-            timeout=20,
-            **options,
-        )["results"]
+        query = query.format(city=city)
+        scope = "official sites" if domains else "wider web"
+        with span(f"Search {scope}", "tavily", query=query, credits=2) as info:  # advanced search = 2 credits
+            results = client.search(
+                query=query,
+                search_depth="advanced",
+                max_results=5,
+                include_raw_content="text",
+                timeout=20,
+                **options,
+            )["results"]
+            info["results"] = len(results)
+            return results
 
     found, errors = {}, []
     with ThreadPoolExecutor(max_workers=3) as pool:
-        for future in [pool.submit(run, item) for item in QUERIES[need]]:
+        for future in [pool.submit(copy_context().run, run, item) for item in QUERIES[need]]:
             try:
                 for r in future.result():
                     if r["url"].startswith(("https://", "http://")):
