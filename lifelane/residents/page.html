@@ -15,6 +15,11 @@
   .wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
   header { background: var(--road); color: #fff; padding: 1.5rem 0 0; }
   .brand { font-weight: 800; font-size: 1.125rem; }
+  .top { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; align-items: center; justify-content: space-between; }
+  .top nav { display: flex; gap: 1.1rem; }
+  .top nav a { color: #d5e2e7; text-decoration: none; padding: .3rem 0; border-bottom: 3px solid transparent; }
+  .top nav a:hover { color: #fff; }
+  .top nav a[aria-current] { color: #fff; font-weight: 700; border-color: var(--lane); }
   h1 { font-size: clamp(1.6rem, 5vw, 2.25rem); line-height: 1.15; margin: 1rem 0 .4rem; text-wrap: balance; }
   header p { margin: 0; color: #d5e2e7; max-width: 36rem; }
   form { padding: 1.25rem 0 1.5rem; }
@@ -50,13 +55,13 @@
   footer { border-top: 1px solid var(--line); padding: 1rem 0 2rem; color: var(--muted); font-size: .95rem; }
   [hidden] { display: none !important; }
   @media (prefers-reduced-motion: reduce) { .busy .lane { animation: none; } }
-  @media print { form, .bar button, .actions, .lane { display: none !important; } header { background: none; color: #000; } header p { color: #000; } li { break-inside: avoid; } }
+  @media print { form, nav, .bar button, .actions, .lane { display: none !important; } header { background: none; color: #000; } header p { color: #000; } li { break-inside: avoid; } }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <div class="brand">Lifelane</div>
+    <div class="top"><div class="brand">Lifelane</div><nav aria-label="Pages"><a href="/residents" aria-current="page">Residents</a><a href="/coordinators">Coordinators</a><a href="/traces">Traces</a></nav></div>
     <h1>Find food and medicine when systems are down</h1>
     <p>Local places and official guidance, each with its source. In a life-threatening emergency, call 911.</p>
     <form id="form">
