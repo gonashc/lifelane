@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lifelane · Coordinators</title>
+<style>
+  :root { --ink:#16181d; --muted:#5d6370; --line:#dfe2e8; --bg:#f6f7f9; --card:#fff;
+          --unverified:#8a6d00; --unverified-bg:#fff6d6; --open:#0a7a3d; --open-bg:#dcf5e6;
+          --closed:#5d6370; --closed-bg:#eceef2; --out:#b3261e; --out-bg:#fde4e2; --accent:#1f4fd1; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--ink); color:#fff; padding:14px 24px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; font-weight:650; }
+  header .role { font-size:12px; opacity:.7; }
+  header form { margin-left:auto; display:flex; gap:8px; }
+  header input { padding:6px 10px; border-radius:6px; border:0; width:180px; font:inherit; }
+  main { max-width:1080px; margin:0 auto; padding:20px 24px 48px; }
+  button { font:inherit; border:1px solid var(--line); background:#fff; border-radius:6px; padding:6px 12px; cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button:disabled { opacity:.55; cursor:progress; }
+  .summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin-bottom:16px; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .tile h2 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:0 0 8px; display:flex; justify-content:space-between; align-items:center; }
+  .counts { display:flex; gap:6px; flex-wrap:wrap; }
+  .gap { color:var(--out); font-weight:600; font-size:13px; margin-top:8px; }
+  .toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:8px 0 12px; }
+  .toolbar .seg button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .toolbar .spacer { flex:1; }
+  .notice { background:#fff6d6; border:1px solid #f0dc8a; border-radius:8px; padding:8px 12px; margin:8px 0; display:none; }
+  .notice.show { display:block; }
+  .badge { display:inline-block; font-size:12px; font-weight:600; padding:1px 8px; border-radius:999px; white-space:nowrap; }
+  .s-unverified { color:var(--unverified); background:var(--unverified-bg); }
+  .s-open { color:var(--open); background:var(--open-bg); }
+  .s-closed { color:var(--closed); background:var(--closed-bg); }
+  .s-out_of_stock { color:var(--out); background:var(--out-bg); }
+  .list { display:grid; gap:10px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; display:grid; grid-template-columns:1fr 290px; gap:14px; }
+  .card h3 { margin:0 0 2px; font-size:16px; }
+  .meta { color:var(--muted); font-size:13px; }
+  .facts { margin:6px 0; font-size:14px; }
+  .facts span { margin-right:14px; }
+  .src a { color:var(--accent); word-break:break-all; }
+  .act { border-left:1px solid var(--line); padding-left:14px; display:flex; flex-direction:column; gap:6px; }
+  .act .btns { display:flex; gap:4px; flex-wrap:wrap; }
+  .act .btns button { padding:4px 8px; font-size:13px; }
+  .act input { font:inherit; font-size:13px; padding:5px 8px; border:1px solid var(--line); border-radius:6px; }
+  .empty { text-align:center; color:var(--muted); padding:40px; background:var(--card); border:1px dashed var(--line); border-radius:10px; }
+  .print-head { display:none; }
+  @media (max-width:720px) { .card { grid-template-columns:1fr; } .act { border-left:0; padding-left:0; border-top:1px solid var(--line); padding-top:10px; } }
+  @media print {
+    header, .toolbar, .act, .notice, .summary, .no-print { display:none !important; }
+    body { background:#fff; } main { padding:0; } .print-head { display:block; }
+    .card { grid-template-columns:1fr; break-inside:avoid; border-color:#999; }
+    .src a::after { content:""; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Lifelane</h1><div class="role">Coordinator desk</div></div>
+  <form id="cityForm">
+    <input id="city" value="Atlanta, GA" aria-label="City" autocomplete="off">
+    <button type="submit">Load</button>
+  </form>
+</header>
+
+<main>
+  <div class="print-head">
+    <h1 id="printTitle">Lifelane: confirmed open places</h1>
+    <p class="meta" id="printMeta"></p>
+  </div>
+
+  <section class="summary" id="summary"></section>
+
+  <div class="notice" id="notice"></div>
+
+  <div class="toolbar">
+    <div class="seg" id="needSeg">
+      <button data-need="" class="on">All needs</button>
+      <button data-need="food">Food</button>
+      <button data-need="medicine">Medicine</button>
+    </div>
+    <div class="seg" id="statusSeg">
+      <button data-status="" class="on">Any status</button>
+      <button data-status="unverified">To review</button>
+      <button data-status="open">Open</button>
+      <button data-status="out_of_stock">Out of stock</button>
+      <button data-status="closed">Closed</button>
+    </div>
+    <span class="spacer"></span>
+    <button id="printBtn" title="Print the confirmed open places for a paper board or flyer">Print open list</button>
+  </div>
+
+  <div class="list" id="list"></div>
+</main>
+
+<script>
+const LABEL = { unverified: "Unverified", open: "Open", closed: "Closed", out_of_stock: "Out of stock" };
+const NEEDS = ["food", "medicine"];
+const state = { city: "Atlanta, GA", need: "", status: "", supplies: [] };
+const $ = (id) => document.getElementById(id);
+
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : ""; }
+function when(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return isNaN(d) ? iso : d.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+}
+function badge(status) { return `<span class="badge s-${esc(status)}">${esc(LABEL[status] || status)}</span>`; }
+function notice(msg) { const n = $("notice"); n.textContent = msg || ""; n.classList.toggle("show", !!msg); }
+
+async function api(path, opts) {
+  const res = await fetch(path, opts);
+  if (!res.ok) {
+    let detail = res.statusText;
+    try { const body = await res.json(); detail = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail); } catch {}
+    throw new Error(detail);
+  }
+  return res.json();
+}
+
+async function loadSummary() {
+  const s = await api(`/coordinators/api/summary?city=${encodeURIComponent(state.city)}`);
+  $("summary").innerHTML = NEEDS.map((n) => {
+    const c = s.counts[n];
+    const total = Object.values(c).reduce((a, b) => a + b, 0);
+    return `<div class="tile">
+      <h2><span>${esc(n)} · ${total} saved</span>
+        <button class="primary no-print" data-search="${esc(n)}">Search web</button></h2>
+      <div class="counts">${Object.keys(LABEL).map((k) => `${badge(k)}<b>${c[k]}</b>`).join(" ")}</div>
+      ${s.gaps.includes(n) ? `<div class="gap">No confirmed open ${esc(n)} place yet</div>` : ""}
+    </div>`;
+  }).join("") + `<div class="tile"><h2>To review</h2><div style="font-size:28px;font-weight:700">${s.to_review}</div>
+      <div class="meta">web results waiting for a coordinator to confirm</div></div>`;
+}
+
+async function loadList() {
+  const q = new URLSearchParams({ city: state.city });
+  if (state.need) q.set("need", state.need);
+  if (state.status) q.set("status", state.status);
+  state.supplies = await api(`/coordinators/api/supplies?${q}`);
+  render();
+}
+
+function render() {
+  const list = $("list");
+  if (!state.supplies.length) {
+    list.innerHTML = `<div class="empty">Nothing saved for ${esc(state.city)} with these filters.<br>
+      Use <b>Search web</b> above to pull in places for review.</div>`;
+    return;
+  }
+  list.innerHTML = state.supplies.map((s) => {
+    const url = safeUrl(s.source_url);
+    const facts = [
+      s.address && `<span>📍 ${esc(s.address)}</span>`,
+      s.phone && `<span>☎ ${esc(s.phone)}</span>`,
+      s.hours && `<span>🕒 ${esc(s.hours)} <span class="meta">(as posted)</span></span>`,
+    ].filter(Boolean).join("");
+    const update = s.status_updated_at
+      ? `<div class="meta">Coordinator update ${esc(when(s.status_updated_at))}${s.status_note ? `: “${esc(s.status_note)}”` : ""}</div>` : "";
+    return `<article class="card" data-id="${esc(s.id)}" data-status="${esc(s.status)}">
+      <div>
+        <div class="meta">${esc(s.need)} · ${esc(s.kind)} ${badge(s.status)}</div>
+        <h3>${esc(s.name)}</h3>
+        ${s.summary ? `<div>${esc(s.summary)}</div>` : ""}
+        ${facts ? `<div class="facts">${facts}</div>` : ""}
+        <div class="meta src">Source (${esc(s.source_type)}):
+          ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(s.source_title || url)}</a>` : esc(s.source_title)}
+          · checked ${esc(when(s.checked_at))}${s.source_date ? ` · source dated ${esc(s.source_date)}` : ""}</div>
+        ${update}
+      </div>
+      <div class="act">
+        <div class="meta">Set status after you confirm by phone or in person</div>
+        <input maxlength="200" placeholder="Note, e.g. restock due 4 pm" value="${esc(s.status_note)}">
+        <div class="btns">
+          ${["open", "out_of_stock", "closed", "unverified"].map((k) =>
+            `<button data-set="${k}" ${k === s.status ? "disabled" : ""}>${esc(LABEL[k])}</button>`).join("")}
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+async function refresh() {
+  try { notice(""); await Promise.all([loadSummary(), loadList()]); }
+  catch (e) { notice(`Could not load: ${e.message}`); }
+}
+
+$("cityForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  state.city = $("city").value.trim() || "Atlanta, GA";
+  refresh();
+});
+
+for (const [segId, key] of [["needSeg", "need"], ["statusSeg", "status"]]) {
+  $(segId).addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    $(segId).querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+    state[key] = b.dataset[key];
+    loadList().catch((err) => notice(`Could not load: ${err.message}`));
+  });
+}
+
+$("list").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-set]"); if (!b) return;
+  const card = b.closest(".card");
+  const note = card.querySelector("input").value;
+  card.querySelectorAll("button").forEach((x) => (x.disabled = true));
+  try {
+    await api(`/coordinators/api/supplies/${encodeURIComponent(card.dataset.id)}/status`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: b.dataset.set, note }),
+    });
+    await refresh();
+  } catch (err) { notice(`Update failed: ${err.message}`); render(); }
+});
+
+$("summary").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-search]"); if (!b) return;
+  const need = b.dataset.search;
+  b.disabled = true; b.textContent = "Searching…";
+  notice(`Searching the web for ${need} in ${state.city}. This can take up to a minute.`);
+  try {
+    const r = await api("/coordinators/api/search", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ city: state.city, need }),
+    });
+    await refresh();
+    notice(r.message || `${r.supplies.length} ${need} results saved. New ones start as Unverified.`);
+  } catch (err) { notice(`Search failed: ${err.message}`); b.disabled = false; b.textContent = "Search web"; }
+});
+
+$("printBtn").addEventListener("click", async () => {
+  const q = new URLSearchParams({ city: state.city, status: "open" });
+  if (state.need) q.set("need", state.need);
+  const prev = state.supplies;
+  try {
+    state.supplies = await api(`/coordinators/api/supplies?${q}`);
+    $("printTitle").textContent = `Lifelane: confirmed open places · ${state.city}`;
+    $("printMeta").textContent = `Printed ${new Date().toLocaleString()}. Confirmed by a coordinator; call ahead if you can. For other help dial 211.`;
+    render(); window.print();
+  } finally { state.supplies = prev; render(); }
+});
+
+refresh();
+</script>
+</body>
+</html>
